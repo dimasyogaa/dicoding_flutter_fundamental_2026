@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:latihan_sqlflite/provider/local_database_provider.dart';
+import 'package:provider/provider.dart';
+import 'package:latihan_sqlflite/model/profile.dart';
+import 'package:latihan_sqlflite/static/action_page_enum.dart';
 
 class FormScreen extends StatefulWidget {
-  const FormScreen({super.key});
+  final ActionPageEnum actionPageEnum;
+  final Profile? profile;
+
+  const FormScreen({super.key, required this.actionPageEnum, this.profile});
 
   @override
   State<FormScreen> createState() => _FormScreenState();
@@ -13,6 +20,19 @@ class _FormScreenState extends State<FormScreen> {
   late final TextEditingController _phoneNumberController =
       TextEditingController();
   bool _isMarried = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.actionPageEnum.isEdit) {
+      _nameController.text = widget.profile?.name ?? "";
+      _emailController.text = widget.profile?.email ?? "";
+      _phoneNumberController.text = widget.profile?.phoneNumber ?? "";
+      setState(() {
+        _isMarried = widget.profile?.maritalStatus ?? false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,10 +90,33 @@ class _FormScreenState extends State<FormScreen> {
               ),
               const SizedBox.square(dimension: 32),
               FilledButton.icon(
-                icon: const Icon(Icons.save),
-                label: const Text("Save"),
-                onPressed: () {
-                  Navigator.of(context).pop();
+                icon: Icon(
+                  widget.actionPageEnum.isEdit ? Icons.edit : Icons.save,
+                ),
+                label: Text(widget.actionPageEnum.isEdit ? "Edit" : "Save"),
+                onPressed: () async {
+                  final localDatabaseProvider = context
+                      .read<LocalDatabaseProvider>();
+                  final profile = Profile(
+                    name: _nameController.text,
+                    email: _emailController.text,
+                    phoneNumber: _phoneNumberController.text,
+                    maritalStatus: _isMarried,
+                  );
+
+                  if (widget.actionPageEnum.isEdit) {
+                    await localDatabaseProvider.updateProfileValueById(
+                      widget.profile!.id!,
+                      profile,
+                    );
+                  } else {
+                    await localDatabaseProvider.saveProfileValue(profile);
+                  }
+                  await localDatabaseProvider.loadAllProfileValue();
+
+                  if (context.mounted) {
+                    Navigator.of(context).pop();
+                  }
                 },
               ),
             ],
