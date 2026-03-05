@@ -19,6 +19,19 @@ class Tourism {
     required this.image,
   });
 
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      "id": id,
+      "name": name,
+      "description": description,
+      "address": address,
+      "longitude": longitude,
+      "latitude": latitude,
+      "like": like,
+      "image": image,
+    };
+  }
+
   factory Tourism.fromJson(Map<String, dynamic> json) {
     return Tourism(
       id: json["id"],
