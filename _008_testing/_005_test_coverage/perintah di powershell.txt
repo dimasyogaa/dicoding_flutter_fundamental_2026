@@ -1,0 +1,8 @@
+
+$env:GENHTML = "C:\ProgramData\chocolatey\lib\lcov\tools\bin\genhtml"
+
+perl $env:GENHTML coverage\lcov.info -o coverage\html
+
+open coverage/html/index.html
+// atau
+start coverage/html/index.html
