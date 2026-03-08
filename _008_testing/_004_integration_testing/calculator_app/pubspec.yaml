@@ -26,5 +26,10 @@ dev_dependencies:
   flutter_test:
    sdk: flutter
 
+  # Menambahkan dependensi integration_test untuk menjalankan pengujian di level UI (Integration Testing).
+  # Ini berjalan dengan framework uji Flutter.
+  integration_test:
+   sdk: flutter
+
 flutter:
   uses-material-design: true

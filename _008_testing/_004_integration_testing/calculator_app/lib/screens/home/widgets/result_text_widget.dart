@@ -26,6 +26,9 @@ class ResultText extends StatelessWidget {
         return switch (text.isNotEmpty) {
           true => Text(
               text,
+              // Menambahkan Key pada widget Text agar mudah ditemukan saat Integration Test atau Widget Test.
+              // 'ValueKey' memberikan identitas unik "result" pada widget ini.
+              key: const ValueKey("result"),
               textAlign: TextAlign.center,
               style: textStyle,
             ),
