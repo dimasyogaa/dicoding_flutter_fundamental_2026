@@ -1,14 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:notification_app/providers/local_notification_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:notification_app/screens/detail_screen.dart';
 import 'package:notification_app/screens/home_screen.dart';
 import 'package:notification_app/static/my_route.dart';
+import 'package:notification_app/services/local_notification_service.dart';
 
 void main() async {
   String route = MyRoute.home.name;
 
   runApp(
-    App(
-      initialRoute: route,
+    MultiProvider(
+      providers: [
+        Provider(
+          create: (context) => LocalNotificationService()..init(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => LocalNotificationProvider(
+            context.read<LocalNotificationService>(),
+          )..requestPermissions(),
+        ),
+      ],
+      child: App(
+        initialRoute: route,
+      ),
     ),
   );
 }
