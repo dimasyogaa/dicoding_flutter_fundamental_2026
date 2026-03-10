@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:notification_app/providers/local_notification_provider.dart';
+import 'package:notification_app/providers/payload_provider.dart';
+import 'package:notification_app/services/local_notification_service.dart';
+import 'package:notification_app/static/my_route.dart';
 import 'package:notification_app/widgets/my_divider.dart';
 import 'package:provider/provider.dart';
 
@@ -11,6 +14,29 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  void _configureSelectNotificationSubject() {
+    // Mendengarkan kehadiran data baru dari StreamController.
+    // Ketika ada data notifikasi baru hadir, aplikasi akan mengarahkan ke halaman DetailScreen.
+    selectNotificationStream.stream.listen((String? payload) {
+      context.read<PayloadProvider>().payload = payload;
+      Navigator.pushNamed(context, MyRoute.detail.name, arguments: payload);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _configureSelectNotificationSubject();
+  }
+
+  @override
+  void dispose() {
+    // Selalu akhiri dengan method close() agar aplikasi mengurangi
+    // tugas untuk "mendengarkan" data saat aplikasi ditutup.
+    selectNotificationStream.close();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

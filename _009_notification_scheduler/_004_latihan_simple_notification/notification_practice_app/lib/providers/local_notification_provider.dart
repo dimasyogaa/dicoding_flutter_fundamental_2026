@@ -6,6 +6,8 @@ class LocalNotificationProvider extends ChangeNotifier {
 
   LocalNotificationProvider(this.flutterNotificationService);
 
+  // Notification ID bertugas sebagai identifier unik dari notifikasi.
+  // Hal ini memungkinkan sistem untuk mengelola setiap notifikasi secara individual.
   int _notificationId = 0;
   bool? _permission = false;
   bool? get permission => _permission;
@@ -16,6 +18,8 @@ class LocalNotificationProvider extends ChangeNotifier {
   }
 
   void showNotification() {
+    // Menambahkan nilai target _notificationId setiap kali dipanggil,
+    // agar notifikasi tidak saling menimpa karena identifiernya berubah-ubah.
     _notificationId += 1;
     flutterNotificationService.showNotification(
       id: _notificationId,
