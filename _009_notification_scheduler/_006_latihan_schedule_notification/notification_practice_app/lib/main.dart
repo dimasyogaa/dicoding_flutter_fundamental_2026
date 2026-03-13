@@ -39,7 +39,9 @@ void main() async {
           create: (context) => HttpService(),
         ),
         Provider(
-          create: (context) => LocalNotificationService(context.read<HttpService>())..init(),
+          create: (context) => LocalNotificationService(context.read<HttpService>())
+            ..init() // Inisialisasi awal notifikasi saat aplikasi berjalan
+            ..configureLocalTimeZone(), // Konfigurasi zona waktu untuk mendukung notifikasi terjadwal
         ),
         ChangeNotifierProvider(
           create: (context) => LocalNotificationProvider(context.read<LocalNotificationService>())

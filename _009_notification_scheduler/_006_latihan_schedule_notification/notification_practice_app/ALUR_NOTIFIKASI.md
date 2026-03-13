@@ -1,93 +1,94 @@
 # Alur Notifikasi (Flutter Local Notifications)
 
-Dokumentasi ini dibuat untuk memudahkan pemula dalam memahami alur kerja fitur notifikasi lokal (menggunakan _package_ `flutter_local_notifications`), mulai dari inisialisasi, perizinan, penampilan notifikasi, hingga penanganan navigasi ketika notifikasi ditekan.
+Dokumentasi ini dibuat dengan bahasa yang sederhana agar mudah dipahami oleh pemula. Di sini kita akan belajar alur kerja dari fitur notifikasi lokal (menggunakan _package_ `flutter_local_notifications`), mulai dari persiapan, cara meminta izin, memunculkan notifikasi biasa, notifikasi bergambar, hingga **notifikasi terjadwal** dan **pending notification**.
 
 ---
 
-## 1. Konfigurasi Sisi Platform
+## 1. Persiapan Sisi Platform (Android & iOS)
 
-Sebelum menulis kode Dart, ada beberapa persiapan pada folder _native_ (`android` dan `ios`):
+Sebelum mulai _coding_ di Flutter (Dart), ada beberapa persiapan wajib di folder bawaan OS (_native_):
 
-### **Android:**
-- **Desugaring:** Mengaktifkan `coreLibraryDesugaringEnabled` pada file `app/build.gradle` agar mendukung Java versi baru di Android lama.
-- **Permission:** Menambahkan tag `<uses-permission>` (khususnya izin `POST_NOTIFICATIONS` untuk Android 13+ dan `VIBRATE`) pada `AndroidManifest.xml`.
-- **Ikon dan Suara:** Menambahkan gambar ikon `app_icon` di dalam `res/drawable` serta berkas custom ringtone (misal `.mp3` atau `.wav`) pda folder `res/raw`.
+### **Android**
+- **Desugaring:** Mengaktifkan konfigurasi `coreLibraryDesugaringEnabled` pada `app/build.gradle` agar sistem Android lama tetap mengenali fitur waktu (Java) terbaru.
+- **Izin Khusus Notifikasi & Alarm (Permission):** Ditambahkan pada `AndroidManifest.xml`.
+  - `POST_NOTIFICATIONS` (mulai Android 13+) untuk boleh menayangkan notifikasi.
+  - `RECEIVE_BOOT_COMPLETED` agar HP yang baru menyala (restart) bisa menjadwalkan ulang notensinya tanpa hilang.
+  - `SCHEDULE_EXACT_ALARM` dan `USE_EXACT_ALARM` agar alarm atau waktu jadwalnya dijamin akurat alias tepat waktu.
+- **Ikon dan Suara:** Taruh gambar kotak ikon di folder `res/drawable` dan nada dering (`.mp3` dsb) di folder `res/raw`.
+- **Receiver Otomatis:** Menambahkan komponen `receiver` di `AndroidManifest.xml` agar HP mau mengeksekusi notifikasi kapan saja sesuai jadwal walau kita sedang tidak menekan apa-apa.
 
-### **iOS:**
-- Menyiapkan delegasi `AppDelegate.swift` untuk meregistrasi plugin notifikasi di _background_ atau _foreground_.
-- Menambahkan berkas custom ringtone langsung lewat registrasi eksplisit di aplikasi Xcode (tidak bisa hanya ditaruh di dalam folder).
+### **iOS**
+- Buka file `AppDelegate.swift` lalu tambahkan baris pendaftaran (registrasi) plugin notifikasi.
+- Sediakan juga perintah penjagaan "bersih-bersih" (membersihkan notifikasi jika aplikasinya dihapus oleh pengguna) pada sistem lama iOS.
+- Suara kustom harus didaftarkan di dalam aplikasi Xcode.
 
 ---
 
-## 2. Inisialisasi Service Notifikasi
+## 2. Menyalakan Mesin Notifikasi (Inisialisasi)
 **Berkas:** `lib/services/local_notification_service.dart`
 
-1. **Membuat Instance:** Aplikasi membuat konfigurasi awal menggunakan `FlutterLocalNotificationsPlugin`. 
-2. **Setup Ikon dan Konfigurasi:** Mendaftarkan referensi desain ikon Android dan konfigurasi `Darwin` (iOS). 
-3. **Mendaftarkan Callback Tekanan Notifikasi:** Saat aplikasi diinisialisasi (`initialize()`), ia mendengarkan parameter `onDidReceiveNotificationResponse`. Bila terdapat payload, maka payload tersebut dimasukkan ke dalam keranjang `selectNotificationStream` (StreamController global).
+1. **Membuat Instance Utama:** Aplikasi membuat sebuah _remote control_ utama bernama `FlutterLocalNotificationsPlugin`.
+2. **Setup Zona Waktu:** Sebelum membuat jadwal, aplikasi harus tahu zona waktu di mana HP pengguna berada lewat fungsi konfigurasi zona waktu (misalnya Waktu Indonesia Barat). Ini menghindari kekeliruan, misal agar notifikasi tidak malah terkirim jam 10 pagi _waktu Amerika_.
+3. **Setup Ikon dan Konfigurasi:** Mendaftarkan ikon untuk Android dan izin awal `Darwin` untuk iOS.
+4. **Respon Tekanan Notifikasi:** Saat aplikasi dinyalakan (`initialize()`), ia akan selalu "pasang telinga". Kalau _user_ menekan notifikasi yang muncul, HP akan mengambil _payload_ (data rahasia) dari notif itu, lalu mengirimkannya ke aliran data kita (`selectNotificationStream`) agar halaman layar bisa berpindah untuk meresponsnya.
 
 ---
 
-## 3. Meminta Izin (Request Permission)
-**Berkas Utama:** `lib/services/local_notification_service.dart` & `lib/providers/local_notification_provider.dart`
+## 3. Meminta Izin ke Pengguna (Request Permission)
+**Berkas:** `lib/services/local_notification_service.dart` & `lib/providers/local_notification_provider.dart`
 
-Sistem operasi saat ini mendasarkan diri pada izin (permission) ketat:
-- Fungsi `requestPermissions()` pada Service berperan sebagai pengelola utamanya.
-- **Pada iOS:** Langsung menjalankan perintah request ke OS pengguna.
-- **Pada Android:** Dicek dulu menggunakan `_isAndroidPermissionGranted()`. Jika mengembalikan `false` (belum pernah diberi izin), maka akan memanggil `_requestAndroidNotificationsPermission()` untuk memunculkan _pop-up_ dari sistem agar user setuju/menolak.
-- **State Management:** Provider (`LocalNotificationProvider`) dipanggil ketika aplikasi pertama kali dibuka (melalui fungsi main) atau lewat tombol untuk terus memantau status `permission` ini.
-
----
-
-## 4. Menampilkan Notifikasi
-**Berkas Utama:** `lib/providers/local_notification_provider.dart` & `lib/services/local_notification_service.dart`
-
-- Notifikasi memerlukan semacam identifikasi khusus, yaitu `Notification ID` tipikal _integer_ (angka).
-- Pada `LocalNotificationProvider`, ada _state_ `_notificationId`. Setiap kali notifikasi baru akan dipanggil, nilainya ditingkatkan (`+1`). Tujuannya adalah agar notifikasi tidak saling tumpang tindih (overwrite); masing-masing akan tampil secara individual.
-- **Method `showNotification`:** Service dipanggil dengan atribut `id`, `title`, `body`, serta `payload`, dan atribut platform-spesifik seperti _Custom Sound Channel_ yang diambil langsung dari berkas lokal yang sudah dikonfigurasikan di platform murni.
+Zaman sekarang, aplikasi tidak bisa sembarangan berbunyi atau memunculkan pesan. Harus ada persetujuan yang diklik pengguna.
+- Fungsi `requestPermissions()` pada _Service_ bertugas mengurus hal ini.
+- **Pada OS iOS:** Murni langsung memunculkan pop-up izin otomatis ke pengguna.
+- **Pada OS Android:** Diatur sedikit lebih melingkar. Kita perlu mengecek dulu apakah sudah ada izin, baru kemudian "menembak" _pop-up_ pertanyaan untuk disetujui pengguna.
+- Semua hal ini dipantau oleh _Provider_ (_State Management_) `LocalNotificationProvider` agar UI aplikasi tahu persis status perizinan saat ini dan tidak perlu diulang-ulang.
 
 ---
 
-## 5. Menampilkan Notifikasi dengan Gambar (Big Picture)
-**Berkas Utama:** `lib/services/local_notification_service.dart` & `lib/services/http_service.dart`
+## 4. Cara Muncul Notifikasi Biasa
+**Berkas:** `lib/providers/local_notification_provider.dart` & `lib/services/local_notification_service.dart`
 
-Secara kemampuan, Android dan iOS dapat menampilkan gambar menarik pada badan notifikasi. Namun, terdapat beberapa metode pendekatan melampirkan gambar:
-
-1. **Local Image:** Mengunduh gambar lewat HTTP dan menyimpannya di file penyimpanan lokal perangkat. Setelah itu, sistem notifikasi membaca alamat *direktori path* file gambar tersebut.
-2. **Base64 String:** Merepresentasikan gambar yang tertuang ke format teks kodingan (*base64*). Notifikasi tidak butuh file terpisah, cukup wujud teks ini.
-3. **URL Byte:** Notifikasi langsung merender wujud array *byte* secara memori dari balasan internet.
-
-**Peraturan Platform Penting:**
-- Metode-metode di atas (Local Image, Base64 String, dan URL Byte) dapat semuanya diimplementasikan mulus jika target pengguna kita hanya pada *platform Android*.
-- Namun, integrasi pada **platform iOS HANYA menerima opsi metode pertama (Local Image)**. Objek detail informasi konfigurasi iOS (`DarwinNotificationDetails`) akan selalu membutuhkan alamat letak fisik berkas dengan argumen `String filePath` (kelas `DarwinNotificationAttachment`).
-- Oleh karena itu, *best practice* di Flutter bila menargetkan kedua OS adalah cukup menggunakan pendekatan Local Image supaya mendukung integrasinya secara menyeluruh.
+- Setiap notifikasi punya **KTP** sendiri-sendiri, yaitu angka `Notification ID`.
+- Agar notifikasi baru tidak menimpa notifikasi lama, ID-nya selalu ditambah satu angkanya (`_notificationId ++`).
+- **Method `showNotification`:** Fungsinya sangat simpel. Cukup lempar judul (`title`), isi pesan (`body`), datanya (`payload`), dan sistem akan menampilkannya saat itu juga di layar HP.
 
 ---
 
-## 6. Menangani Aksi Navigasi (Klik Notifikasi)
-Jika pengguna layar menekan _banner_ notifikasi atau menekannya dari Notification Center, ada dua kemungkinan status aplikasi kita dan dua cara penanganannya:
-
-### Kondisi 1: Aplikasi Sedang Berjalan (Foreground)
-**Berkas Utama:** `lib/screens/home_screen.dart`
-1. Karena aplikasi sedang terbuka, event pada `initialize` (di Service) akan menangkap tekanan tersebut.
-2. `selectNotificationStream.add(payload)` ditambahkan ke Stream.
-3. Di dalam `HomeScreen`, `selectNotificationStream.stream.listen` aktif mengawasi aliran data baru sejak halaman `init`.
-4. Saat data baru masuk, ia membawa _payload_ tersebut, menyimpannya di `PayloadProvider` agar dapat diakses secara global, kemudian segera memicu `Navigator.pushNamed(context, '/detail')` agar aplikasi melompat ke tampilan Detail.
-5. Saat screen ini ditutup, method `close()` dipanggil pada fungsi `dispose` agar stream dimatikan demi menghemat memori alat.
-
-### Kondisi 2: Aplikasi Ditutup di Background (Terminated)
-**Berkas Utama:** `lib/main.dart`
-1. Variabel StreamController tidak bisa menyimpan sesi selamanya. Karenanya, pada fungsi awal aplikasi `void main()`, kita menyuntikkan `getNotificationAppLaunchDetails()`.
-2. Fungsinya untuk memeriksa: "Apakah aplikasi saya baru saja secara ajaib dibuka gara-gara user menekan notifikasi?"
-3. Bila nilainya terbaca **`true`** pada `didNotificationLaunchApp`, maka kita mencegat nilai dasar `route` (yang tadinya ke `/` atau Home) lalu kita set menjadi rute ke `/detail` dan merekam payload-nya.
-4. Ketika proses `runApp` (di Material App) dijalankan, rute inisial (`initialRoute: route`) yang terbuka langsung seketika otomatis masuk ke halaman "DetailScreen" tanpa melewati Home Screen. Rute aslinya `/` akan otomatis menjadi navigasi cadangan bila tombol "Back (kembali)" ditekan.
+## 5. Cara Muncul Notifikasi dengan Gambar (Big Picture)
+Menampilkan notifikasi beserta gambar (banner) yang ciamik! Walau ada 3 cara teori, cara termudahnya:
+1. **Local Image (Gambar Unduhan):** Ini yang paling **disarankan!** Konsepnya: Flutter mengunduh dulu gambar dari internet secara diam-diam $\rightarrow$ disimpan ke folder/memori HP $\rightarrow$ panggil notifikasi dengan menyertakan alamat folder gambar itu. Pendekatan ini adalah **satu-satunya** cara menempel gambar yang diizinkan oleh sistem operasi iOS.
 
 ---
 
-## 7. Praktik Terbaik (Best Practice) Penempatan `stream.listen`
-Saat aplikasi memiliki banyak halaman, **TIDAK DISARANKAN** menempatkan `stream.listen` di setiap halaman. Hal ini karena `selectNotificationStream` bertipe `.broadcast()`, yang berarti semua *listener* akan merespons bersamaan dan memicu navigasi ganda, membuat tumpukan rute layar menjadi kacau.
+## 6. Apa Itu Notifikasi Terjadwal? (Scheduled Notification)
+Notifikasi tidak melulu harus muncul sekarang. Kita bisa menyuruhnya muncul _**nanti**_ layaknya sebuah alarm.
+- **Cara kerjanya:** Flutter menetapkan suatu rentang/jadwal menggunakan sistem zona waktu lokal (misal: "Hari ini pukul 10:00 pagi"). 
+- Pemanggilannya menggunakan method **`zonedSchedule()`**. 
+- Sangat digemari aplikasi yang punya fitur *reminder*, seperti pengingat ibadah, minum obat sedari jam, atau kalender mingguan.
+- Kita bisa mengatur notifikasi itu berulang. Jika kita isi parameter pengulang setiap hari (`DateTimeComponents.time`), notifikasi tersebut akan konsisten berdering esok hari di jam yang kita set sebelumnya.
 
-**Solusinya:** Pastikan hanya ada **SATU** *listener* yang memantau tekanan notifikasi di seluruh aplikasi. Beberapa pendekatan yang bisa diterapkan:
-1. **Pendekatan Sederhana:** Letakkan `listen` di *Widget Root* atau *Home Screen* (halaman dasar pertama yang tidak pernah dihancurkan / di-*pop*), seperti yang diterapkan pada proyek latihan ini.
-2. **Pendekatan GlobalKey:** Daftarkan `GlobalKey<NavigatorState>` ke dalam `MaterialApp`. Kemudian dengarkan *stream* di Service atau saat inisialisasi awal aplikasi, lalu arahkan navigasi via `navigatorKey.currentState?.pushNamed(...)` tanpa bergantung pada `context` dari UI.
-3. **Pendekatan Router Modern:** Jika menggunakan *package* rute khusus seperti `go_router`, objek *router* bisa dideklarasikan secara global dan dipanggil kapan saja. Jadi saat stream mendeteksi *payload*, langsung saja instruksikan perpindahan rute menggunakan *router* tersebut.
+---
+
+## 7. Pengertian "Pending Notification" (Penting untuk Pemula!)
+Apa yang terjadi setelah kita mengatur atau menjadwalkan notifikasi untuk _besok jam 10 pagi_, padahal **sekarang masih berjam 7 pagi**? 
+
+Di sinilah istilah **Pending Notification** digunakan. 
+**Pending Notification** (notifikasi tertunda) secara sederhana adalah suatu status "masa mengantre" / "booking". Artinya, sistem HP diam-diam sudah mencatat, merekam, dan menyimpan janji _alarm_ tersebut ke dalam memorinya. Notifikasinya belum muncul di layar, statusnya sedang tertunda (*pending*), dan barulah dieksekusi memunculkan tampaknya ketika jam penunjuk HP pas menunjuk angka 10:00 pagi tiba nanti.
+
+Di sisi pemrograman Flutter, kita bisa mengelola antrean ini:
+- `pendingNotificationRequests()`: Mengambil daftar list siapa saja notifikasi kita yang saat ini bersetatus ngantre / pending jadwal. Kita bisa pamerkan list ini ke layar _Alert Dialog_ supaya pengguna tahu ("Wah, alarm saya sudah aktif untuk besok!").
+- `cancel()`: Kalau misal pengguna membatalkan janjinya, kita merujuk pada `ID` angka notifikasi _pending_ tersebut, lalu kita seret perintah pembatalan agar flutter membuangnya dari daftar urutan kalender memori. Aman dan terorganisir!
+
+---
+
+## 8. Menangani Klik Notifikasi (Navigasi)
+Bila notifikasi sudah muncul di handphone lalu ditekan pelan oleh ibu jari sang _user_, pengguna akan masuk ke aplikasi. Idealnya, ia dibawa ke halaman layar spesifik yang sedang kita sorot (misal loncat merapat ke halaman `DetailScreen` dan menampilkan rinciannya).
+
+- **Kondisi 1: Aplikasi sedang kita gunakan (terbuka) / cuma sedang di-_minimize_.** 
+  Aliran data Stream (`stream.listen`) dengan cekatan cepat mendeteksi tekanan klik tersebut, melihat parameter datanya (_Payload_), lalu mengaktifkan transisi  `Navigator.pushNamed(...)` loncat ke arah DetailScreen.
+  
+- **Kondisi 2: Aplikasi sebelumnya sudah ditutup total (Force Close / Mati dari Task Manager)**
+  Karena ditutup, semua aliran _stream_ sebelumnya sudah tidak berfungsi. Maka saat kita buka aplikasinya via klik _banner_ notifikasi luarnya, nyawa pertama bertumpu menatap di baris kodenya file `main.dart`. Disitulah kita pasangkan kode detektif rahasia `getNotificationAppLaunchDetails()`. Baris itu melacak dan bertanya: *"Hei aplikasi, apa kamu disuruh hidup oleh gara-gara tekanan jari di notifikasi bangsat tadi?"*. 
+  Kalau terbukti iya, rute pertama kita ubah takdir awalnya. Ketimbang nyasar ke beranda _home_ biasa, kita tembak rutenya meluncur ke `/detail` secara dramatis.
+
+Pesan moralnya: Sistem ini akan berjalan indah selama fungsi _listener_ / aliran data tak sembarangan disebar bertumpuk-tumpuk ke seluruh halaman. Biarkan dia menunggu terpusat dan tidak bersinggungan. Jangan lupa dipantau!
