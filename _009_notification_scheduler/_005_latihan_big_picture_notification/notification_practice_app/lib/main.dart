@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:notification_app/providers/local_notification_provider.dart';
 import 'package:notification_app/providers/payload_provider.dart';
+import 'package:notification_app/services/http_service.dart';
 import 'package:provider/provider.dart';
 import 'package:notification_app/screens/detail_screen.dart';
 import 'package:notification_app/screens/home_screen.dart';
@@ -26,8 +27,7 @@ void main() async {
   // maka rute yang semula "/" akan diubah menjadi "/detail"
   // dan kita akan mendapatkan payload dari notifikasi tersebut.
   if (notificationAppLaunchDetails?.didNotificationLaunchApp ?? false) {
-    final notificationResponse =
-        notificationAppLaunchDetails!.notificationResponse;
+    final notificationResponse = notificationAppLaunchDetails!.notificationResponse;
     route = MyRoute.detail.name;
     payload = notificationResponse?.payload;
   }
@@ -36,12 +36,14 @@ void main() async {
     MultiProvider(
       providers: [
         Provider(
-          create: (context) => LocalNotificationService()..init(),
+          create: (context) => HttpService(),
+        ),
+        Provider(
+          create: (context) => LocalNotificationService(context.read<HttpService>())..init(),
         ),
         ChangeNotifierProvider(
-          create: (context) => LocalNotificationProvider(
-            context.read<LocalNotificationService>(),
-          )..requestPermissions(),
+          create: (context) => LocalNotificationProvider(context.read<LocalNotificationService>())
+            ..requestPermissions(),
         ),
         ChangeNotifierProvider(
           create: (context) => PayloadProvider(payload: payload),

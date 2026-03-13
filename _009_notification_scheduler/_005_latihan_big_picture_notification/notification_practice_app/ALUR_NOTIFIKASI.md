@@ -48,7 +48,23 @@ Sistem operasi saat ini mendasarkan diri pada izin (permission) ketat:
 
 ---
 
-## 5. Menangani Aksi Navigasi (Klik Notifikasi)
+## 5. Menampilkan Notifikasi dengan Gambar (Big Picture)
+**Berkas Utama:** `lib/services/local_notification_service.dart` & `lib/services/http_service.dart`
+
+Secara kemampuan, Android dan iOS dapat menampilkan gambar menarik pada badan notifikasi. Namun, terdapat beberapa metode pendekatan melampirkan gambar:
+
+1. **Local Image:** Mengunduh gambar lewat HTTP dan menyimpannya di file penyimpanan lokal perangkat. Setelah itu, sistem notifikasi membaca alamat *direktori path* file gambar tersebut.
+2. **Base64 String:** Merepresentasikan gambar yang tertuang ke format teks kodingan (*base64*). Notifikasi tidak butuh file terpisah, cukup wujud teks ini.
+3. **URL Byte:** Notifikasi langsung merender wujud array *byte* secara memori dari balasan internet.
+
+**Peraturan Platform Penting:**
+- Metode-metode di atas (Local Image, Base64 String, dan URL Byte) dapat semuanya diimplementasikan mulus jika target pengguna kita hanya pada *platform Android*.
+- Namun, integrasi pada **platform iOS HANYA menerima opsi metode pertama (Local Image)**. Objek detail informasi konfigurasi iOS (`DarwinNotificationDetails`) akan selalu membutuhkan alamat letak fisik berkas dengan argumen `String filePath` (kelas `DarwinNotificationAttachment`).
+- Oleh karena itu, *best practice* di Flutter bila menargetkan kedua OS adalah cukup menggunakan pendekatan Local Image supaya mendukung integrasinya secara menyeluruh.
+
+---
+
+## 6. Menangani Aksi Navigasi (Klik Notifikasi)
 Jika pengguna layar menekan _banner_ notifikasi atau menekannya dari Notification Center, ada dua kemungkinan status aplikasi kita dan dua cara penanganannya:
 
 ### Kondisi 1: Aplikasi Sedang Berjalan (Foreground)
@@ -68,7 +84,7 @@ Jika pengguna layar menekan _banner_ notifikasi atau menekannya dari Notificatio
 
 ---
 
-## 6. Praktik Terbaik (Best Practice) Penempatan `stream.listen`
+## 7. Praktik Terbaik (Best Practice) Penempatan `stream.listen`
 Saat aplikasi memiliki banyak halaman, **TIDAK DISARANKAN** menempatkan `stream.listen` di setiap halaman. Hal ini karena `selectNotificationStream` bertipe `.broadcast()`, yang berarti semua *listener* akan merespons bersamaan dan memicu navigasi ganda, membuat tumpukan rute layar menjadi kacau.
 
 **Solusinya:** Pastikan hanya ada **SATU** *listener* yang memantau tekanan notifikasi di seluruh aplikasi. Beberapa pendekatan yang bisa diterapkan:
