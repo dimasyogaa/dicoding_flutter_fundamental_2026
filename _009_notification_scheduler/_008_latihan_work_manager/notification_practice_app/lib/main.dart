@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:notification_app/providers/local_notification_provider.dart';
 import 'package:notification_app/providers/payload_provider.dart';
 import 'package:notification_app/services/http_service.dart';
+import 'package:notification_app/services/workmanager_service.dart';
 import 'package:provider/provider.dart';
 import 'package:notification_app/screens/detail_screen.dart';
 import 'package:notification_app/screens/home_screen.dart';
@@ -49,6 +50,9 @@ void main() async {
         ),
         ChangeNotifierProvider(
           create: (context) => PayloadProvider(payload: payload),
+        ),
+        Provider(
+          create: (context) => WorkmanagerService()..init(),
         ),
       ],
       child: App(

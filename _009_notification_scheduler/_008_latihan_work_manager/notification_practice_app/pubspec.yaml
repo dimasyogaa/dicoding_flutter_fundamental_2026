@@ -26,6 +26,18 @@ dependencies:
   flutter_timezone: ^5.0.1
   timezone: ^0.11.0
 
+  # workmanager
+  workmanager:
+    git:
+      url: https://github.com/fluttercommunity/flutter_workmanager.git
+      path: workmanager
+      ref: main
+
+  # Catatan:
+  # Pada latihan ini, kita memanfaatkan sumber spesifik dari project GitHub flutter_workmanager yang dikelola Flutter Community melalui path workmanager. Pada referensi ini, Workmanager berjalan sesuai dengan tugasnya. Apabila menggunakan versi terbaru, ada konfigurasi yang konflik sehingga menyebabkan aplikasi tidak bisa berjalan. Issue selengkapnya dapat Anda lihat pada beberapa tautan berikut.
+  # Android: https://github.com/fluttercommunity/flutter_workmanager/issues/588
+  # iOS: https://github.com/fluttercommunity/flutter_workmanager/issues/551
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

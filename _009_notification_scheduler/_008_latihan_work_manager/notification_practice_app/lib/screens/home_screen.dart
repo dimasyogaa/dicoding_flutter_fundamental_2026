@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:notification_app/providers/local_notification_provider.dart';
 import 'package:notification_app/providers/payload_provider.dart';
 import 'package:notification_app/services/local_notification_service.dart';
+import 'package:notification_app/services/workmanager_service.dart';
 import 'package:notification_app/static/my_route.dart';
 import 'package:notification_app/widgets/my_divider.dart';
 import 'package:provider/provider.dart';
@@ -218,9 +219,18 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _runBackgroundOneOffTask() async {}
+  // Menjalankan tugas latar belakang SEKALI jalan.
+  void _runBackgroundOneOffTask() async {
+    context.read<WorkmanagerService>().runOneOffTask();
+  }
 
-  void _runBackgroundPeriodicTask() async {}
+  // Menjalankan tugas latar belakang secara BERULANG (minimal setiap 15 menit).
+  void _runBackgroundPeriodicTask() async {
+    context.read<WorkmanagerService>().runPeriodicTask();
+  }
 
-  void _cancelAllTaskInBackground() async {}
+  // Membatalkan atau MENGHAPUS SEMUA tugas latar belakang yang sedang antre/berjalan.
+  void _cancelAllTaskInBackground() async {
+    context.read<WorkmanagerService>().cancelAllTask();
+  }
 }
