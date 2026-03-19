@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "505773844221",
+    "project_id": "dff-f-dicoding-chatting",
+    "storage_bucket": "dff-f-dicoding-chatting.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:505773844221:android:6cd942efa909ff44714094",
+        "android_client_info": {
+          "package_name": "com.example.chatting_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC_pmUCwXKa9Amo4nnoMTnHZnlUa7CChVw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
