@@ -3,6 +3,8 @@ import 'package:chatting_app/services/firebase_auth_service.dart';
 import 'package:chatting_app/static/firebase_auth_status.dart';
 import 'package:flutter/material.dart';
 
+import '../static/firebase_auth_status.dart';
+
 // FirebaseAuthProvider bertindak sebagai state management utama untuk urusan autentikasi.
 // Dengan ChangeNotifier, setiap perubahan state (contoh: sedang memuat, eror, sukses)
 // akan di-broadcast (dikirimkan) ke UI (widget) yang memantaunya lewat notifyListeners().
