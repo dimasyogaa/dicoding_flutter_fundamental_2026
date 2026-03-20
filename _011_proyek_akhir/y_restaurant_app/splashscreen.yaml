@@ -1,0 +1,13 @@
+flutter_native_splash:
+  color: "#FFDAD8"
+  image: assets/images/logos/logo_y_restaurant_light.png
+  color_dark: "#230002"
+  image_dark: assets/images/logos/logo_y_restaurant_dark.png
+
+  android_12:
+    image: assets/images/logos/logo_y_restaurant_light.png
+    icon_background_color: "#FFDAD8"
+    image_dark: assets/images/logos/logo_y_restaurant_dark.png
+    icon_background_color_dark: "#230002"
+
+  web: false
