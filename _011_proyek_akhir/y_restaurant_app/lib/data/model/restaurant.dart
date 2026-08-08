@@ -43,4 +43,14 @@ class Restaurant {
       CustomerReview.fromJson,
     ),
   );
+
+  Map<String, dynamic> toSqliteJson() => {
+    "id": id,
+    "name": name,
+    "description": description,
+    "city": city,
+    "address": address,
+    "pictureId": pictureId,
+    "rating": rating,
+  };
 }

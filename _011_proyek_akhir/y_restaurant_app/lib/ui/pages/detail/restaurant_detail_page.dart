@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:y_restaurant_app/commons/helper/restaurant_helper.dart';
 import 'package:y_restaurant_app/commons/state/restaurant_detail_result_state.dart';
 import 'package:y_restaurant_app/commons/values/restaurant_font.dart';
 import 'package:y_restaurant_app/commons/values/restaurant_string.dart';
 import 'package:y_restaurant_app/data/model/customer_review.dart';
 import 'package:y_restaurant_app/data/model/restaurant.dart';
 import 'package:y_restaurant_app/provider/detail/restaurant_detail_provider.dart';
+import 'package:y_restaurant_app/provider/favorite/restaurant_favorite_provider.dart';
 import 'package:y_restaurant_app/ui/widgets/restaurant_card.dart';
 
 class RestaurantDetailPage extends StatefulWidget {
@@ -94,12 +96,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
     if (!mounted) return;
 
     if (errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorMessage),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      showSnackBar(context, errorMessage);
       return;
     }
 
@@ -107,12 +104,7 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
     _reviewController.clear();
     FocusScope.of(context).unfocus();
     provider.setHasTriedSubmitReview(false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(RestaurantAppString.detailReviewSuccess),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    showSnackBar(context, RestaurantAppString.detailReviewSuccess);
   }
 
   @override
@@ -352,6 +344,40 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
         onPressed: () => Navigator.pop(context),
       ),
       title: const Text(RestaurantAppString.textDetail),
+      actions: [
+        Consumer2<RestaurantFavoriteProvider, RestaurantDetailProvider>(
+          builder: (context, favoriteProvider, detailProvider, child) {
+            final state = detailProvider.resultState;
+            if (state is! RestaurantDetailLoadedState) {
+              return const SizedBox.shrink();
+            }
+
+            final restaurant = state.data;
+            return FutureBuilder<bool>(
+              future: favoriteProvider.isFavorite(restaurant.id),
+              builder: (context, snapshot) {
+                final isFavorite = snapshot.data ?? false;
+                return IconButton(
+                  icon: Icon(
+                    isFavorite ? Icons.favorite : Icons.favorite_border,
+                    color: isFavorite ? Colors.red : foregroundColor,
+                  ),
+                  onPressed: () async {
+                    if (isFavorite) {
+                      await favoriteProvider.removeFavorite(restaurant.id);
+                    } else {
+                      await favoriteProvider.addFavorite(restaurant);
+                    }
+                    if (context.mounted) {
+                      (context as Element).markNeedsBuild();
+                    }
+                  },
+                );
+              },
+            );
+          },
+        ),
+      ],
       flexibleSpace: FlexibleSpaceBar(
         background: Stack(
           fit: StackFit.expand,

@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 typedef JsonMap = Map<String, dynamic>;
 
 List<T> parseJsonList<T>(dynamic value, T Function(JsonMap json) fromJson) {
@@ -17,4 +19,16 @@ T? parseJsonObject<T>(dynamic value, T Function(JsonMap json) fromJson) {
   }
 
   return fromJson(Map<String, dynamic>.from(value));
+}
+
+void showSnackBar(BuildContext context, String message) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    );
+}
+
+void hideSnackBar(BuildContext context) {
+  ScaffoldMessenger.of(context).hideCurrentSnackBar();
 }

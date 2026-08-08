@@ -55,10 +55,10 @@ class HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
                   onPressed: () {
                     Navigator.of(
                       context,
-                    ).pushNamed(NavigationRoute.themeRoute.name);
+                    ).pushNamed(NavigationRoute.settingsRoute.name);
                   },
-                  tooltip: RestaurantAppString.homeThemeTooltip,
-                  icon: Icon(Icons.light_mode_outlined, color: foregroundColor),
+                  tooltip: RestaurantAppString.homeSettingsTooltip,
+                  icon: Icon(Icons.settings_outlined, color: foregroundColor),
                 ),
               ],
             ),

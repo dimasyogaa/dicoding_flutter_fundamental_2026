@@ -1,0 +1,24 @@
+CATATAN IMPLEMENTASI SARAN (BONUS) SUBMISSION:
+
+1. Menuliskan Kode dengan Bersih:
+   - Menghapus semua komentar boilerplate dan kode yang tidak digunakan.
+   - Merapikan indentasi di seluruh file project.
+   - Menghapus import yang tidak digunakan (Zero Analysis Warnings).
+
+2. Menampilkan Pesan Error:
+   - Aplikasi menampilkan pesan error (Error View) yang informatif saat gagal memuat data dari API.
+   - Pesan error dilengkapi dengan ikon yang relevan dan tombol "Coba Lagi" (Retry).
+   - Informasi pesan mudah dipahami oleh pengguna untuk memudahkan troubleshooting koneksi.
+
+3. Menerapkan 3 Jenis Testing yang Berbeda:
+   - Unit Testing: Menguji fungsionalitas Provider.
+   - Widget Testing: Menguji komponen UI pada halaman Beranda.
+   - Integration Testing: Menguji alur aplikasi secara end-to-end.
+
+4. Menerapkan 5 atau Lebih Testing:
+   - Total terdapat 7 test cases yang mencakup berbagai skenario (Initial state, Success, Loading, dan Failure).
+   - Pengujian dapat berjalan dengan benar sesuai dengan deskripsi masing-masing test case.
+
+5. Memodifikasi Notifikasi Daily Reminder:
+   - Daily reminder dikonfigurasi untuk menampilkan informasi nama dan kota restoran secara acak yang diambil langsung dari API.
+   - Menggunakan kombinasi Workmanager untuk penjadwalan di background dan Flutter Local Notifications untuk menampilkan notifikasi.

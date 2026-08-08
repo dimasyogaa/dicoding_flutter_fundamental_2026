@@ -1,7 +1,7 @@
 enum NavigationRoute {
   mainRoute('/'),
   detailRoute('/detail'),
-  themeRoute('/theme');
+  settingsRoute('/settings');
 
   const NavigationRoute(this.name);
 

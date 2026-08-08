@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:y_restaurant_app/commons/values/restaurant_font.dart';
 import 'package:y_restaurant_app/commons/values/restaurant_string.dart';
 import 'package:y_restaurant_app/provider/main/index_nav_provider.dart';
+import 'package:y_restaurant_app/ui/pages/main/favorite/restaurant_favorite_page.dart';
 import 'package:y_restaurant_app/ui/pages/main/home/restaurant_home_page.dart';
 import 'package:y_restaurant_app/ui/pages/main/search/restaurant_search_page.dart';
 
@@ -29,7 +30,8 @@ class _RestaurantMainPageState extends State<RestaurantMainPage> {
         builder: (context, value, child) {
           return switch (context.watch<IndexNavProvider>().indexBottomNavBar) {
             0 => const RestaurantHomePage(),
-            _ => const RestaurantSearchPage(),
+            1 => const RestaurantSearchPage(),
+            _ => const RestaurantFavoritePage(),
           };
         },
       ),
@@ -54,6 +56,11 @@ class _RestaurantMainPageState extends State<RestaurantMainPage> {
           icon: Icon(Icons.search),
           label: RestaurantAppString.textSearch,
           tooltip: RestaurantAppString.textSearch,
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.favorite),
+          label: RestaurantAppString.textFavorite,
+          tooltip: RestaurantAppString.textFavorite,
         ),
       ],
     );
